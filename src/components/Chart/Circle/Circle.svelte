@@ -14,6 +14,7 @@
 
 <style>
   .chart-point {
+    /* Points sit on the line, so they use the same colour */
     fill: var(--weather-viz-metric-colour);
   }
 </style>

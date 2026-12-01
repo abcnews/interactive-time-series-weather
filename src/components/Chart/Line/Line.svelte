@@ -32,6 +32,7 @@
 <style>
   .path-line {
     fill: none;
+    /* Includes any custom colour for the current light/dark mode (see SparklineViz) */
     stroke: var(--weather-viz-metric-colour);
     stroke-linejoin: round;
     stroke-linecap: round;

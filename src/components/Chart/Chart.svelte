@@ -12,7 +12,6 @@
   import Line from './Line/Line.svelte';
   import Area from './Area/Area.svelte';
   import Circle from './Circle/Circle.svelte';
-  import Gradient from './Gradient/Gradient.svelte';
   import ValueLabel from './ValueLabel/ValueLabel.svelte';
   import ActiveTooltip from './ActiveTooltip/ActiveTooltip.svelte';
   import InteractionLayer from './InteractionLayer/InteractionLayer.svelte';
@@ -47,8 +46,6 @@
     yDomain?: [number, number];
     /** Sets explicit x-axis bounds. When omitted, bounds are calculated from data min/max */
     xDomain?: [number, number];
-    /** Solid colour for the chart */
-    colour?: string;
     /** The height of the chart in pixels. Defaults to 150. */
     height?: number;
     /**
@@ -83,21 +80,14 @@
     },
     yDomain,
     xDomain,
-    colour,
     height = 150,
     showMaxOnly = false
   }: Props = $props();
 
   const padding = { top: 2.5, right: 2.5, bottom: 25 };
 
-  // Generate a slug for unique gradient IDs
-  let slug = $derived(name.toLowerCase().replace(/\s+/g, '-'));
-
-  // Extract y values for gradient calculations
+  // Y values, used to size the y-axis labels when no yDomain is given
   let values = $derived(data.map(d => d.y));
-  // Use provided yDomain if available, otherwise calculate from local data
-  let minValue = $derived(Math.min(...values));
-  let maxValue = $derived(Math.max(...values));
 
   // Calculate primary and secondary data points
   // With showMaxOnly, ties go to the latest point so a flat tail (e.g. a dry spell in a cumulative total)
@@ -181,9 +171,8 @@
         <Svg>
           <AxisX class="x-axis" />
           <AxisY class="y-axis" />
-          <Area fill={`url('#gradient-shade-${slug}')`} />
+          <Area />
           <Line />
-          <Gradient id="gradient-shade-{slug}" {colour} />
           <InteractionLayer
             {data}
             onenter={d => ($activeObservation = d)}

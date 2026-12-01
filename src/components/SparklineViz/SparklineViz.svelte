@@ -301,7 +301,6 @@
           {yDomain}
           {xDomain}
           {showMaxOnly}
-          colour="var(--weather-viz-metric-colour)"
         />
       </div>
     {/each}
@@ -331,7 +330,8 @@
     --theme-grid: var(--theme-axis);
     --theme-shadow: rgba(255, 255, 255, 0.75);
     --theme-tooltip-bg: white;
-    --weather-viz-metric-colour: var(--weather-viz-colour);
+    /* Custom colours come from `<metric>Colour` / `<metric>DarkColour` url params, set by Sparklines */
+    --weather-viz-metric-colour: var(--weather-viz-custom-colour, var(--weather-viz-colour));
 
     /* Scoped Dark Mode Overrides */
     &:global([data-scheme='dark']),
@@ -342,7 +342,7 @@
       --theme-grid: var(--theme-axis);
       --theme-shadow: rgba(0, 0, 0, 0.75);
       --theme-tooltip-bg: #1a202c;
-      --weather-viz-metric-colour: var(--weather-viz-dark-colour);
+      --weather-viz-metric-colour: var(--weather-viz-custom-dark-colour, var(--weather-viz-dark-colour));
     }
 
     /* Force Light Mode (if nested) */
@@ -354,7 +354,7 @@
       --theme-grid: var(--theme-axis);
       --theme-shadow: rgba(255, 255, 255, 0.75);
       --theme-tooltip-bg: white;
-      --weather-viz-metric-colour: var(--weather-viz-colour);
+      --weather-viz-metric-colour: var(--weather-viz-custom-colour, var(--weather-viz-colour));
     }
   }
   .charts {

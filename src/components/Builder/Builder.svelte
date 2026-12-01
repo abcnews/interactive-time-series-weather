@@ -14,6 +14,14 @@
   import Favicon from '../Favicon/Favicon.svelte';
   import { metricProperties } from '../../lib/chartTypes';
   import { getRollingDateRange, parseRollingDays } from '../../lib/dateRange';
+  import {
+    appendMetricColours,
+    hasCustomColour,
+    parseMetricColours,
+    type CustomColour,
+    type MetricColours
+  } from '../../lib/colour';
+  import CustomColours from './CustomColours/CustomColours.svelte';
 
   const DEFAULT_BOM_IDS = [
     '040913', // Brisbane
@@ -47,6 +55,24 @@
   let scheme = $state(defaultParams.get('scheme') || 'auto');
   let isTwoColumn = $state(defaultParams.get('columns') !== '1');
   let geojson = $state();
+
+  // Custom colours: off by default so embeds follow the metric colour and light/dark scheme
+  const ALL_METRICS = Object.keys(metricProperties);
+  /**
+   * Kept for every metric (not just the current one) so switching chart type and back keeps the colour.
+   * Only the current metric's colour is written to the url.
+   */
+  let metricColours = $state<MetricColours>(parseMetricColours({ params: defaultParams, metrics: ALL_METRICS }));
+  let defaultMetricColours = $derived({
+    light: metricProperties[vizType]?.colour?.toLowerCase() ?? '#000000',
+    dark: metricProperties[vizType]?.darkColour?.toLowerCase() ?? '#ffffff'
+  });
+
+  /** Sets or clears (with undefined) the current metric's custom colours */
+  function setCurrentMetricColour(customColour?: CustomColour) {
+    const { [vizType]: _previousColour, ...otherColours } = metricColours;
+    metricColours = hasCustomColour(customColour) ? { ...otherColours, [vizType]: customColour! } : otherColours;
+  }
 
   // Date range: either fixed start/end dates, or a rolling window of the last N days (`days` url param)
   let isRolling = $state(parseRollingDays(defaultParams.get('days')) !== null);
@@ -119,6 +145,7 @@
     rollingDaysInput = nextRollingDays ?? DEFAULT_ROLLING_DAYS;
     scheme = params.get('scheme') || 'auto';
     isTwoColumn = params.get('columns') !== '1';
+    metricColours = parseMetricColours({ params, metrics: ALL_METRICS });
   }
 
   async function onHashChange() {
@@ -185,6 +212,7 @@
     if (!isTwoColumn) {
       params.append('columns', '1');
     }
+    appendMetricColours({ params, metricColours, metrics: [vizType] });
     const nextHash = serialiseHash(params);
     if (nextHash === window.location.hash.slice(1)) {
       hasWrittenHash = true;
@@ -259,6 +287,7 @@
         startDate={chartRange.startDate}
         endDate={chartRange.endDate}
         twoColumns={isTwoColumn}
+        {metricColours}
       />
     {/key}
   </div>
@@ -268,7 +297,7 @@
   <fieldset class="chart-type">
     <legend>Chart type</legend>
     <div class="radio-group">
-      {#each Object.entries(metricProperties) as [key, metric]}
+      {#each Object.entries(metricProperties) as [key, metric] (key)}
         <label>
           <input type="radio" name="vizType" value={key} bind:group={vizType} />
           {metric.name}
@@ -369,6 +398,10 @@
       </label>
     </div>
   </fieldset>
+  <CustomColours
+    bind:colour={() => metricColours[vizType], setCurrentMetricColour}
+    defaultColours={defaultMetricColours}
+  />
   <fieldset>
     <legend>Iframe url</legend>
     <input readonly value={iframeUrl} />

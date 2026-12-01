@@ -5,6 +5,8 @@ import { mount } from 'svelte';
 import Sparklines from './components/Sparklines/Sparklines.svelte';
 import { initDarkModeIframe } from '@abcnews/components-storylab';
 import { getDateRangeFromParams } from './lib/dateRange';
+import { parseMetricColours } from './lib/colour';
+import { metricProperties } from './lib/chartTypes';
 
 initDarkModeIframe();
 
@@ -25,7 +27,8 @@ whenDOMReady.then(async () => {
         vizType,
         locations,
         startDate,
-        endDate
+        endDate,
+        metricColours: parseMetricColours({ params, metrics: Object.keys(metricProperties) })
       }
     });
   }

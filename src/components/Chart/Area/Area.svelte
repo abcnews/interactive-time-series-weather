@@ -6,9 +6,9 @@
   import { getContext } from 'svelte';
   import { area, curveLinear } from 'd3-shape';
 
-  let { fill = '#ab00d610', curve = curveLinear, opacity = '1', class: className } = $props();
+  let { curve = curveLinear, class: className } = $props();
 
-  const { data, xGet, yGet, yScale, height } = getContext<any>('LayerCake');
+  const { data, xGet, yGet, height } = getContext<any>('LayerCake');
 
   // A point with `gapBefore: true` starts a new segment, so the fill stops at missing data and restarts after it.
   let path = $derived.by(() => {
@@ -27,4 +27,11 @@
   });
 </script>
 
-<path class="{className || ''} path-area" d={path} {fill} {opacity}></path>
+<path class="{className || ''} path-area" d={path}></path>
+
+<style>
+  /* A flat, translucent fill of the line colour */
+  .path-area {
+    fill: color-mix(in srgb, var(--weather-viz-metric-colour) 20%, transparent);
+  }
+</style>
