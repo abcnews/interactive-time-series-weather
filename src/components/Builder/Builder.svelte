@@ -13,6 +13,7 @@
   import faviconUrl from './favicon.svg';
   import Favicon from '../Favicon/Favicon.svelte';
   import { metricProperties } from '../../lib/chartTypes';
+  import { getRollingDateRange, parseRollingDays } from '../../lib/dateRange';
 
   const DEFAULT_BOM_IDS = [
     '040913', // Brisbane
@@ -25,8 +26,9 @@
     '094029' // Hobart (Ellerslie Road)
   ];
 
-  const defaultStartDate = () => new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString().substring(0, 10);
-  const defaultEndDate = () => new Date().toISOString().substring(0, 10);
+  const DEFAULT_ROLLING_DAYS = 5;
+  const defaultStartDate = () => getRollingDateRange({ days: DEFAULT_ROLLING_DAYS }).startDate;
+  const defaultEndDate = () => getRollingDateRange({ days: DEFAULT_ROLLING_DAYS }).endDate;
 
   /** An explicit empty `locations=` (after "Clear all") must stay empty, so only fall back to defaults when absent */
   const locationsFromParams = (params: URLSearchParams) =>
@@ -46,6 +48,14 @@
   let isTwoColumn = $state(defaultParams.get('columns') !== '1');
   let geojson = $state();
 
+  // Date range: either fixed start/end dates, or a rolling window of the last N days (`days` url param)
+  let isRolling = $state(parseRollingDays(defaultParams.get('days')) !== null);
+  let rollingDaysInput = $state<number | null>(parseRollingDays(defaultParams.get('days')) ?? DEFAULT_ROLLING_DAYS);
+  /** The number input can be empty or invalid mid-edit; fall back to 1 day rather than breaking the chart */
+  let rollingDays = $derived(parseRollingDays(String(rollingDaysInput ?? '')) ?? 1);
+  /** The dates the chart is drawn from, whichever mode is active */
+  let chartRange = $derived(isRolling ? getRollingDateRange({ days: rollingDays }) : { startDate, endDate });
+
   /**
    * True while state is being restored from the url (back/forward). Any normalisation write that follows must
    * replace the history entry, otherwise the back button would get stuck re-pushing the entry we just left.
@@ -53,9 +63,9 @@
   let isReplacingHistory = false;
   let hasWrittenHash = false;
   let daysDifference = $derived.by(() => {
-    if (!startDate || !endDate) return 0;
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+    if (!chartRange.startDate || !chartRange.endDate) return 0;
+    const start = new Date(chartRange.startDate);
+    const end = new Date(chartRange.endDate);
     const diffTime = end.getTime() - start.getTime();
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   });
@@ -104,6 +114,9 @@
     vizType = params.get('viz') || 'tempc';
     startDate = params.get('startDate') || defaultStartDate();
     endDate = params.get('endDate') || defaultEndDate();
+    const nextRollingDays = parseRollingDays(params.get('days'));
+    isRolling = nextRollingDays !== null;
+    rollingDaysInput = nextRollingDays ?? DEFAULT_ROLLING_DAYS;
     scheme = params.get('scheme') || 'auto';
     isTwoColumn = params.get('columns') !== '1';
   }
@@ -159,8 +172,13 @@
     const params = new URLSearchParams();
     params.append('locations', locations.join());
     params.append('viz', vizType);
-    params.append('startDate', startDate);
-    params.append('endDate', endDate);
+    // Rolling embeds only store the window size, so the embed works out fresh dates on every load
+    if (isRolling) {
+      params.append('days', String(rollingDays));
+    } else {
+      params.append('startDate', startDate);
+      params.append('endDate', endDate);
+    }
     if (scheme !== 'auto') {
       params.append('scheme', scheme);
     }
@@ -224,7 +242,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `weather-data-${vizType}-${startDate}-to-${endDate}.csv`);
+    link.setAttribute('download', `weather-data-${vizType}-${chartRange.startDate}-to-${chartRange.endDate}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
@@ -234,8 +252,14 @@
 
 {#snippet Viz()}
   <div class="frame" data-scheme={scheme === 'auto' ? null : scheme}>
-    {#key locations.join() + startDate + endDate + scheme + isTwoColumn}
-      <Sparklines {vizType} {locations} {startDate} {endDate} twoColumns={isTwoColumn} />
+    {#key locations.join() + chartRange.startDate + chartRange.endDate + scheme + isTwoColumn}
+      <Sparklines
+        {vizType}
+        {locations}
+        startDate={chartRange.startDate}
+        endDate={chartRange.endDate}
+        twoColumns={isTwoColumn}
+      />
     {/key}
   </div>
 {/snippet}
@@ -267,14 +291,35 @@
   </fieldset>
   <fieldset>
     <legend>Date range</legend>
-    <label>
-      Start date
-      <input type="date" min="2026-01-01" bind:value={startDate} />
-    </label>
-    <label>
-      End date
-      <input type="date" min="2026-01-02" bind:value={endDate} />
-    </label>
+    <div class="radio-group">
+      <label>
+        <input type="radio" name="dateMode" value={false} bind:group={isRolling} />
+        Fixed dates
+      </label>
+      <label>
+        <input type="radio" name="dateMode" value={true} bind:group={isRolling} />
+        Rolling
+      </label>
+    </div>
+    {#if isRolling}
+      <label>
+        Last number of days
+        <input type="number" min="1" step="1" bind:value={rollingDaysInput} />
+      </label>
+      <small>
+        Always shows the last {rollingDays}
+        {rollingDays === 1 ? 'day' : 'days'} up to now. Currently {chartRange.startDate} to {chartRange.endDate}.
+      </small>
+    {:else}
+      <label>
+        Start date
+        <input type="date" min="2026-01-01" bind:value={startDate} />
+      </label>
+      <label>
+        End date
+        <input type="date" min="2026-01-02" bind:value={endDate} />
+      </label>
+    {/if}
     {#if daysDifference > 14}
       <small class="warning">
         ⚠️ Warning: Date range is &gt;2 weeks. Large date ranges cause slow loading and excessive data transfers.

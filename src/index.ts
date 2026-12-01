@@ -4,6 +4,7 @@ import { getMountValue, selectMounts } from '@abcnews/mount-utils';
 import { mount } from 'svelte';
 import Sparklines from './components/Sparklines/Sparklines.svelte';
 import { initDarkModeIframe } from '@abcnews/components-storylab';
+import { getDateRangeFromParams } from './lib/dateRange';
 
 initDarkModeIframe();
 
@@ -15,8 +16,8 @@ whenDOMReady.then(async () => {
     const vizType = params.get('viz') || '';
     const locationParams = params.get('locations') || '040913,066022,086282,023034';
     const locations = locationParams.split(',');
-    const startDate = params.get('startDate') || '';
-    const endDate = params.get('endDate') || '';
+    // Rolling (`days`) embeds work out their dates on every page load, so they stay current
+    const { startDate, endDate } = getDateRangeFromParams(params);
 
     mount(Sparklines, {
       target: sparklineMountEl,
