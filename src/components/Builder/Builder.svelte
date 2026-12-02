@@ -23,7 +23,13 @@
   } from '../../lib/colour';
   import CustomColours from './CustomColours/CustomColours.svelte';
   import { CAPITAL_CITY_BOM_IDS } from '../../lib/heading';
-  import { parseHiddenItems, serialiseHiddenItems, type EmbedItem } from '../../lib/embedItems';
+  import { getEvergreenIframeUrl } from '../../lib/iframeUrl';
+  import {
+    BUILDER_DEFAULT_HIDDEN_ITEMS,
+    parseHiddenItems,
+    serialiseHiddenItems,
+    type EmbedItem
+  } from '../../lib/embedItems';
 
   /** The capital cities, which also gives the "Capital city …" heading */
   const DEFAULT_BOM_IDS = CAPITAL_CITY_BOM_IDS;
@@ -50,8 +56,9 @@
   let isTwoColumn = $state(defaultParams.get('columns') !== '1');
   let geojson = $state();
 
-  // Shown items: everything is on by default; unticked items go in the `hide` param (see `embedItems.ts`)
-  const initialHiddenItems = parseHiddenItems(defaultParams.get('hide'));
+  // Shown items: the title and dates are on by default, the description is off (`BUILDER_DEFAULT_HIDDEN_ITEMS`).
+  // Unticked items go in the `hide` param (see `embedItems.ts`)
+  const initialHiddenItems = parseHiddenItems(defaultParams.get('hide'), BUILDER_DEFAULT_HIDDEN_ITEMS);
   let showTitle = $state(!initialHiddenItems.has('TITLE'));
   let showDescription = $state(!initialHiddenItems.has('DESCRIPTION'));
   let showDates = $state(!initialHiddenItems.has('DATES'));
@@ -153,7 +160,7 @@
     scheme = params.get('scheme') || 'auto';
     isTwoColumn = params.get('columns') !== '1';
     metricColours = parseMetricColours({ params, metrics: ALL_METRICS });
-    const nextHiddenItems = parseHiddenItems(params.get('hide'));
+    const nextHiddenItems = parseHiddenItems(params.get('hide'), BUILDER_DEFAULT_HIDDEN_ITEMS);
     showTitle = !nextHiddenItems.has('TITLE');
     showDescription = !nextHiddenItems.has('DESCRIPTION');
     showDates = !nextHiddenItems.has('DATES');
@@ -224,9 +231,8 @@
       params.append('columns', '1');
     }
     appendMetricColours({ params, metricColours, metrics: [vizType] });
-    if (hiddenItems.size > 0) {
-      params.append('hide', serialiseHiddenItems(hiddenItems));
-    }
+    // Always written, even when empty (`hide=`), because a missing param means a legacy iframe (title hidden)
+    params.append('hide', serialiseHiddenItems(hiddenItems));
     const nextHash = serialiseHash(params);
     if (nextHash === window.location.hash.slice(1)) {
       hasWrittenHash = true;
@@ -242,9 +248,8 @@
     hasWrittenHash = true;
   });
 
-  let iframeUrl = $derived.by(
-    () => `https://${location.host}${location.pathname.replace(/\/builder\/?/, '/')}?${hash}&abcnewsembedheight=600`
-  );
+  // The builder's hash holds the same params the embed reads from its query string
+  let iframeUrl = $derived(getEvergreenIframeUrl({ query: hash }));
   function formatIsoWithTimezone(ts, tzHours) {
     const pad = n => String(n).padStart(2, '0');
     const abs = Math.abs(tzHours);

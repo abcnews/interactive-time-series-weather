@@ -70,7 +70,7 @@
     {#if ComponentToLoad}
       <ComponentToLoad {locations} {startDate} {endDate} {twoColumns} />
     {:else}
-      <p>viz=${JSON.stringify(vizType)} not found. Must be one of {Object.keys(vizComponents)}</p>
+      <p>viz={JSON.stringify(vizType)} not found. Must be one of {Object.keys(vizComponents)}</p>
     {/if}
   </NewsWebPadding>
 </div>

@@ -14,6 +14,12 @@ Uses Aunty@next. To release:
 
 The `hide` url param hides items, `|` separated (e.g. `hide=TITLE|DATES`). Names match interactive-isobands where it has the same item.
 
+When `hide` is present, everything shows except the listed items. An empty `hide=` shows everything.
+
+Without a `hide` param (legacy iframes), only `TITLE` is hidden.
+
+The builder hides `DESCRIPTION` by default and always writes the `hide` param.
+
 - `TITLE`: the heading and subheading. Only temperature charts have one: "Capital city temperatures" when every location is a capital city (`CAPITAL_CITY_BOM_IDS`), otherwise "Temperatures".
 - `DESCRIPTION`: the measurement type and units on each chart, e.g. "Temperature (degrees celsius)".
 - `DATES`: the "Last updated" line on each chart.
@@ -26,4 +32,6 @@ The `hide` url param hides items, `|` separated (e.g. `hide=TITLE|DATES`). Names
 
 - `?path=<folder>` redirects to a sub-folder of the release.
 - Other query params and the hash are forwarded.
+
+The builder's iframe url uses this redirect, built from the `name` and major `version` in package.json (`getEvergreenIframeUrl`). Settings stay in the query string, e.g. `2.x.x-latest.html?locations=…&viz=tempc&hide=DESCRIPTION&abcnewsembedheight=600`.
 
