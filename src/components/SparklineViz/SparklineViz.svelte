@@ -9,6 +9,7 @@
   import { DEFAULT_DATA_STATUS, getDataStatusReporter } from './dataStatus.svelte';
   import type { MetricType } from '../../lib/chartTypes';
   import type { DataStatus } from '../../types';
+  import { getHiddenItemsContext } from '../../lib/hiddenItemsContext';
 
   /**
    * Props for the SparklineViz component.
@@ -125,6 +126,11 @@
     twoColumns = true,
     showMaxOnly = false
   }: SparklineVizProps = $props();
+
+  // `hide=DESCRIPTION` / `hide=DATES` remove the description / "Last updated" line from every chart
+  const getHiddenItems = getHiddenItemsContext();
+  let showDescription = $derived(!getHiddenItems().has('DESCRIPTION'));
+  let showLastUpdated = $derived(!getHiddenItems().has('DATES'));
 
   // Internal utility for synchronizing domains across instances
   let sharedExtents = $state<{ y: [number, number]; x: [number, number] } | undefined>();
@@ -301,6 +307,8 @@
           {yDomain}
           {xDomain}
           {showMaxOnly}
+          {showDescription}
+          {showLastUpdated}
         />
       </div>
     {/each}

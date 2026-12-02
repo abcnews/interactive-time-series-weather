@@ -7,6 +7,7 @@ import { initDarkModeIframe } from '@abcnews/components-storylab';
 import { getDateRangeFromParams } from './lib/dateRange';
 import { parseMetricColours } from './lib/colour';
 import { metricProperties } from './lib/chartTypes';
+import { parseHiddenItems } from './lib/embedItems';
 
 initDarkModeIframe();
 
@@ -28,7 +29,8 @@ whenDOMReady.then(async () => {
         locations,
         startDate,
         endDate,
-        metricColours: parseMetricColours({ params, metrics: Object.keys(metricProperties) })
+        metricColours: parseMetricColours({ params, metrics: Object.keys(metricProperties) }),
+        hiddenItems: parseHiddenItems(params.get('hide'))
       }
     });
   }

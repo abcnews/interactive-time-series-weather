@@ -55,7 +55,12 @@ export const metricProperties: Record<MetricType, MetricProps> = {
     yMin: 0
   },
   tempc: {
-    name: 'Temperature',
+    name: 'Temperature (degrees celsius)',
+    heading: {
+      heading: 'Temperatures',
+      capitalCitiesHeading: 'Capital city temperatures',
+      subheading: 'Degrees celsius'
+    },
     editorialNotes: ``,
     dataUrl: BASE_URL + '/assets/stations/tempC',
     historical: {

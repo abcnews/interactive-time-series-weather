@@ -68,8 +68,20 @@ export type HistoricalSource = {
   maxMinPair?: boolean;
 };
 
+/** Heading and subheading shown above the charts (hidden with `hide=TITLE`) */
+export type MetricHeading = {
+  /** Used when any location isn't a capital city */
+  heading: string;
+  /** Used when every location is a capital city */
+  capitalCitiesHeading: string;
+  /** Smaller line under the heading, usually the units */
+  subheading: string;
+};
+
 export type MetricProps = {
   name: string;
+  /** Absent = no heading above the charts */
+  heading?: MetricHeading;
   editorialNotes: string;
   parseValue?: (value: number) => number;
   formatValue: (value: number) => string;

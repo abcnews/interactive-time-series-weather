@@ -53,6 +53,10 @@
      * Intended for monotonic series (e.g. cumulative totals) where the max is the latest value.
      */
     showMaxOnly?: boolean;
+    /** Show the description (measurement type and units) under the name. Defaults to true. */
+    showDescription?: boolean;
+    /** Show the "Last updated" line under the description. Defaults to true. */
+    showLastUpdated?: boolean;
   }
 
   let {
@@ -81,7 +85,9 @@
     yDomain,
     xDomain,
     height = 150,
-    showMaxOnly = false
+    showMaxOnly = false,
+    showDescription = true,
+    showLastUpdated = true
   }: Props = $props();
 
   const padding = { top: 2.5, right: 2.5, bottom: 25 };
@@ -151,11 +157,15 @@
 <div class="chart" {onclick}>
   <!-- svelte-ignore a11y_hidden -->
   <h2 class="chart__name" aria-hidden={!isReady ? 'true' : undefined}>{name || '\u00A0'}</h2>
-  <p class="chart__description">{description}</p>
-  <p class="chart__last-updated">
-    &nbsp;
-    {#if lastUpdated}Last updated {formatTime(lastUpdated)}{/if}
-  </p>
+  {#if showDescription}
+    <p class="chart__description">{description}</p>
+  {/if}
+  {#if showLastUpdated}
+    <!-- The &nbsp; holds the line's height while data loads, so the chart doesn't jump. Only used while empty, so it doesn't indent the text. -->
+    <p class="chart__last-updated">
+      {#if lastUpdated}Last updated {formatTime(lastUpdated)}{:else}&nbsp;{/if}
+    </p>
+  {/if}
   <div role="figure" class="chart__figure" class:is-ready={isReady} style:height="{height}px" aria-label={altText}>
     {#if data.length > 0}
       <LayerCake
@@ -228,6 +238,8 @@
     z-index: 2;
   }
   .chart__figure {
+    /* The gap above the chart lives here, not on the text, so it stays the same whichever lines are hidden */
+    margin-top: 8px;
     width: 100%;
     min-height: 100px;
     overflow: hidden;
@@ -266,7 +278,6 @@
     font-style: normal;
     font-weight: 400;
     line-height: 135%;
-    margin-bottom: 8px;
   }
   @media (min-width: 48em) {
     h2 {

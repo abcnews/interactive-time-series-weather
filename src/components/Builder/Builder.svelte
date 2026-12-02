@@ -22,17 +22,11 @@
     type MetricColours
   } from '../../lib/colour';
   import CustomColours from './CustomColours/CustomColours.svelte';
+  import { CAPITAL_CITY_BOM_IDS } from '../../lib/heading';
+  import { parseHiddenItems, serialiseHiddenItems, type EmbedItem } from '../../lib/embedItems';
 
-  const DEFAULT_BOM_IDS = [
-    '040913', // Brisbane
-    '066214', // Sydney - Observatory Hill
-    '086282', // Melbourne Airport
-    '023034', // Adelaide Airport
-    '009021', // Perth Airport
-    '014015', // Darwin Airport
-    '070351', // Canberra Airport
-    '094029' // Hobart (Ellerslie Road)
-  ];
+  /** The capital cities, which also gives the "Capital city …" heading */
+  const DEFAULT_BOM_IDS = CAPITAL_CITY_BOM_IDS;
 
   const DEFAULT_ROLLING_DAYS = 5;
   const defaultStartDate = () => getRollingDateRange({ days: DEFAULT_ROLLING_DAYS }).startDate;
@@ -55,6 +49,19 @@
   let scheme = $state(defaultParams.get('scheme') || 'auto');
   let isTwoColumn = $state(defaultParams.get('columns') !== '1');
   let geojson = $state();
+
+  // Shown items: everything is on by default; unticked items go in the `hide` param (see `embedItems.ts`)
+  const initialHiddenItems = parseHiddenItems(defaultParams.get('hide'));
+  let showTitle = $state(!initialHiddenItems.has('TITLE'));
+  let showDescription = $state(!initialHiddenItems.has('DESCRIPTION'));
+  let showDates = $state(!initialHiddenItems.has('DATES'));
+  let hiddenItems = $derived(
+    new Set<EmbedItem>([
+      ...(showTitle ? [] : ['TITLE' as const]),
+      ...(showDescription ? [] : ['DESCRIPTION' as const]),
+      ...(showDates ? [] : ['DATES' as const])
+    ])
+  );
 
   // Custom colours: off by default so embeds follow the metric colour and light/dark scheme
   const ALL_METRICS = Object.keys(metricProperties);
@@ -146,6 +153,10 @@
     scheme = params.get('scheme') || 'auto';
     isTwoColumn = params.get('columns') !== '1';
     metricColours = parseMetricColours({ params, metrics: ALL_METRICS });
+    const nextHiddenItems = parseHiddenItems(params.get('hide'));
+    showTitle = !nextHiddenItems.has('TITLE');
+    showDescription = !nextHiddenItems.has('DESCRIPTION');
+    showDates = !nextHiddenItems.has('DATES');
   }
 
   async function onHashChange() {
@@ -213,6 +224,9 @@
       params.append('columns', '1');
     }
     appendMetricColours({ params, metricColours, metrics: [vizType] });
+    if (hiddenItems.size > 0) {
+      params.append('hide', serialiseHiddenItems(hiddenItems));
+    }
     const nextHash = serialiseHash(params);
     if (nextHash === window.location.hash.slice(1)) {
       hasWrittenHash = true;
@@ -288,6 +302,7 @@
         endDate={chartRange.endDate}
         twoColumns={isTwoColumn}
         {metricColours}
+        {hiddenItems}
       />
     {/key}
   </div>
@@ -381,6 +396,26 @@
       <input type="checkbox" bind:checked={isTwoColumn} />
       Two-columns on desktop
     </label>
+    <hr />
+    <small>Show</small>
+    <!-- builder__inline comes from BuilderStyleRoot -->
+    <div class="builder__inline">
+      <label>
+        <input type="checkbox" bind:checked={showTitle} />
+        Title
+      </label>
+      <label>
+        <input type="checkbox" bind:checked={showDescription} />
+        Units
+      </label>
+      <label>
+        <input type="checkbox" bind:checked={showDates} />
+        Last updated
+      </label>
+    </div>
+    {#if !metricProperties[vizType]?.heading}
+      <small>This chart type has no title.</small>
+    {/if}
     <hr />
     <small>Colour scheme. Leave on Auto unless you're embedding in an Odyssey.</small>
     <div class="radio-group">

@@ -5,7 +5,12 @@
   import RainCumulative from './RainCumulative.svelte';
   import TempCSparklineViz from './TempCSparklineViz.svelte';
   import NewsWebPadding from '../NewsWebPadding/NewsWebPadding.svelte';
+  import ABCHeading from '../ABCHeading/ABCHeading.svelte';
   import type { MetricColours } from '../../lib/colour';
+  import type { EmbedItem } from '../../lib/embedItems';
+  import { metricProperties } from '../../lib/chartTypes';
+  import { getHeadingText } from '../../lib/heading';
+  import { setHiddenItemsContext } from '../../lib/hiddenItemsContext';
 
   interface Props {
     vizType: string;
@@ -16,11 +21,31 @@
     twoColumns?: boolean;
     /** Custom colours keyed by metric, overriding the metric colour in light and dark mode */
     metricColours?: MetricColours;
+    /** Items hidden with the `hide` url param, e.g. the heading (`TITLE`) or last updated dates (`DATES`) */
+    hiddenItems?: Set<EmbedItem>;
   }
 
-  let { vizType, locations = [], startDate = '', endDate = '', twoColumns = true, metricColours = {} }: Props = $props();
+  let {
+    vizType,
+    locations = [],
+    startDate = '',
+    endDate = '',
+    twoColumns = true,
+    metricColours = {},
+    hiddenItems = new Set()
+  }: Props = $props();
 
   let customColour = $derived(metricColours[vizType]);
+
+  // ---- Heading ----
+  // Only metrics with heading text get one, e.g. "Capital city temperatures / Degrees celsius"
+  let metricHeading = $derived(metricProperties[vizType]?.heading);
+  let headingText = $derived(
+    metricHeading && !hiddenItems.has('TITLE') ? getHeadingText({ heading: metricHeading, locations }) : null
+  );
+
+  // Chart-level items (e.g. last updated dates) are hidden inside each SparklineViz
+  setHiddenItemsContext(() => hiddenItems);
 
   const vizComponents = {
     gust: MaximumGustKmh,
@@ -39,6 +64,9 @@
   style:--weather-viz-custom-dark-colour={customColour?.dark}
 >
   <NewsWebPadding>
+    {#if headingText}
+      <ABCHeading {...headingText} />
+    {/if}
     {#if ComponentToLoad}
       <ComponentToLoad {locations} {startDate} {endDate} {twoColumns} />
     {:else}
