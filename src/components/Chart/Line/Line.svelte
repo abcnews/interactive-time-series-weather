@@ -36,6 +36,6 @@
     stroke: var(--weather-viz-metric-colour);
     stroke-linejoin: round;
     stroke-linecap: round;
-    stroke-width: 1;
+    stroke-width: 2px;
   }
 </style>

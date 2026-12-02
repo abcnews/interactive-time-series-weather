@@ -99,7 +99,8 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Max and most recent labels are bold so they stand out */
   .highlight text {
-    font-weight: 400;
+    font-weight: 700;
   }
 </style>

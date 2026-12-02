@@ -180,13 +180,14 @@
           />
 
           {#if !isActiveObservation && primaryPoint}
-            <ValueLabel class="label-maximum" data={primaryPoint} value={formatValue(primaryPoint.y)} />
+            <ValueLabel class="label-maximum" data={primaryPoint} value={formatValue(primaryPoint.y)} highlight />
             {#if secondaryPoint && !hideSecondaryLabel && secondaryPoint !== primaryPoint}
               <ValueLabel
                 class="label-most-recent"
                 data={secondaryPoint}
                 value={formatValue(secondaryPoint.y)}
                 alignment="below"
+                highlight
               />
             {/if}
           {/if}
@@ -261,7 +262,6 @@
   }
   .chart__last-updated {
     color: #6e7787;
-    text-align: right;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
