@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getHeadingText, isAllCapitalCities } from './heading';
+import { getHeadingText, isAllCapitalCities } from './headingText';
 
 const heading = { heading: 'Temperatures', capitalCitiesHeading: 'Capital city temperatures', subheading: 'Degrees celsius' };
 

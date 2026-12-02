@@ -8,6 +8,11 @@ const METRAWEATHER_ATTR = "Times shown in user's local time. Source: MetraWeathe
 export const metricProperties: Record<MetricType, MetricProps> = {
   gust: {
     name: 'Wind kilometre per hour (peak gust)',
+    heading: {
+      heading: 'Wind gusts',
+      capitalCitiesHeading: 'Capital city wind gusts',
+      subheading: 'Kilometres per hour'
+    },
     editorialNotes: `The wind gust (mean over last 10 min) in km/h. Data is fetched by Data Services every ~30 mins, so we're missing ⅔ the data points required to make an accurate chart. We may miss official max or min values on our chart which may or may not be critical.`,
     // knot to km - https://en.wikipedia.org/wiki/Knot_(unit)
     parseValue: (value: number) => value * 1.852,
@@ -20,6 +25,10 @@ export const metricProperties: Record<MetricType, MetricProps> = {
   },
   humidity: {
     name: 'Relative humidity',
+    heading: {
+      heading: 'Relative humidity',
+      capitalCitiesHeading: 'Capital city relative humidity'
+    },
     editorialNotes: '',
     formatValue: (v: number) => `${v.toFixed(0)}%`,
     dataUrl: BASE_URL + '/assets/stations/relativeHumidityPct',
@@ -31,6 +40,10 @@ export const metricProperties: Record<MetricType, MetricProps> = {
   },
   rainSince9am: {
     name: 'Rainfall (since 9am)',
+    heading: {
+      heading: 'Rainfall since 9am',
+      capitalCitiesHeading: 'Capital city rainfall since 9am'
+    },
     editorialNotes: `Rainfall accumulates each day and resets at 9am local time.`,
     dataUrl: BASE_URL + '/assets/stations/precipitationSince9amMM',
     formatValue: (v: number) => `${v.toFixed(0)} mm`,
@@ -41,6 +54,10 @@ export const metricProperties: Record<MetricType, MetricProps> = {
   },
   rainCumulative: {
     name: 'Rainfall',
+    heading: {
+      heading: 'Rainfall',
+      capitalCitiesHeading: 'Capital city rainfall'
+    },
     editorialNotes: 'Rainfall accumulates over the duration of the chart.',
     dataUrl: BASE_URL + '/assets/stations/rainfallSpot',
     aggregate: 'cumulative',

@@ -74,14 +74,16 @@ export type MetricHeading = {
   heading: string;
   /** Used when every location is a capital city */
   capitalCitiesHeading: string;
-  /** Smaller line under the heading, usually the units */
-  subheading: string;
+  /**
+   * Smaller line under the heading: the units, only for metrics whose `name` (the per-chart description)
+   * includes them, e.g. temperature and wind gust. Absent = no subheading.
+   */
+  subheading?: string;
 };
 
 export type MetricProps = {
   name: string;
-  /** Absent = no heading above the charts */
-  heading?: MetricHeading;
+  heading: MetricHeading;
   editorialNotes: string;
   parseValue?: (value: number) => number;
   formatValue: (value: number) => string;

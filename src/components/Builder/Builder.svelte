@@ -22,7 +22,7 @@
     type MetricColours
   } from '../../lib/colour';
   import CustomColours from './CustomColours/CustomColours.svelte';
-  import { CAPITAL_CITY_BOM_IDS } from '../../lib/heading';
+  import { CAPITAL_CITY_BOM_IDS } from '../ChartHeading/headingText';
   import { getEvergreenIframeUrl } from '../../lib/iframeUrl';
   import {
     BUILDER_DEFAULT_HIDDEN_ITEMS,
@@ -418,9 +418,6 @@
         Last updated
       </label>
     </div>
-    {#if !metricProperties[vizType]?.heading}
-      <small>This chart type has no title.</small>
-    {/if}
     <hr />
     <small>Colour scheme. Leave on Auto unless you're embedding in an Odyssey.</small>
     <div class="radio-group">

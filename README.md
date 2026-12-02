@@ -20,7 +20,7 @@ Without a `hide` param (legacy iframes), only `TITLE` is hidden.
 
 The builder hides `DESCRIPTION` by default and always writes the `hide` param.
 
-- `TITLE`: the heading and subheading. Only temperature charts have one: "Capital city temperatures" when every location is a capital city (`CAPITAL_CITY_BOM_IDS`), otherwise "Temperatures".
+- `TITLE`: the heading and subheading. Every chart type has one, set in `metricProperties[].heading` and rendered by `ChartHeading`. When every location is a capital city (`CAPITAL_CITY_BOM_IDS`) it uses `capitalCitiesHeading` (e.g. "Capital city temperatures"), otherwise `heading` (e.g. "Temperatures"). The subheading shows units only where the description has them (temperature and wind gust).
 - `DESCRIPTION`: the measurement type and units on each chart, e.g. "Temperature (degrees celsius)".
 - `DATES`: the "Last updated" line on each chart.
 

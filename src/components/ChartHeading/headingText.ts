@@ -1,4 +1,4 @@
-import type { MetricHeading } from '../types';
+import type { MetricHeading } from '../../types';
 
 /**
  * BOM IDs of the capital city stations: the builder's default locations.

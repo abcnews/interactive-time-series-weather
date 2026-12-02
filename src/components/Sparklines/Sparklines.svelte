@@ -5,11 +5,9 @@
   import RainCumulative from './RainCumulative.svelte';
   import TempCSparklineViz from './TempCSparklineViz.svelte';
   import NewsWebPadding from '../NewsWebPadding/NewsWebPadding.svelte';
-  import ABCHeading from '../ABCHeading/ABCHeading.svelte';
+  import ChartHeading from '../ChartHeading/ChartHeading.svelte';
   import type { MetricColours } from '../../lib/colour';
   import type { EmbedItem } from '../../lib/embedItems';
-  import { metricProperties } from '../../lib/chartTypes';
-  import { getHeadingText } from '../../lib/heading';
   import { setHiddenItemsContext } from '../../lib/hiddenItemsContext';
 
   interface Props {
@@ -37,14 +35,7 @@
 
   let customColour = $derived(metricColours[vizType]);
 
-  // ---- Heading ----
-  // Only metrics with heading text get one, e.g. "Capital city temperatures / Degrees celsius"
-  let metricHeading = $derived(metricProperties[vizType]?.heading);
-  let headingText = $derived(
-    metricHeading && !hiddenItems.has('TITLE') ? getHeadingText({ heading: metricHeading, locations }) : null
-  );
-
-  // Chart-level items (e.g. last updated dates) are hidden inside each SparklineViz
+  // The heading (TITLE) and chart-level items (e.g. last updated dates) read this to hide themselves
   setHiddenItemsContext(() => hiddenItems);
 
   const vizComponents = {
@@ -64,9 +55,7 @@
   style:--weather-viz-custom-dark-colour={customColour?.dark}
 >
   <NewsWebPadding>
-    {#if headingText}
-      <ABCHeading {...headingText} />
-    {/if}
+    <ChartHeading {vizType} {locations} />
     {#if ComponentToLoad}
       <ComponentToLoad {locations} {startDate} {endDate} {twoColumns} />
     {:else}
