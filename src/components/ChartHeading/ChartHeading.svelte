@@ -7,6 +7,7 @@
   import { metricProperties } from '../../lib/chartTypes';
   import { getHiddenItemsContext } from '../../lib/hiddenItemsContext';
   import { getHeadingText } from './headingText';
+  import { getHeadingIdContext } from '../../lib/headingIdContext';
 
   interface Props {
     /** Metric key from `metricProperties`, e.g. `tempc` */
@@ -18,6 +19,7 @@
   let { vizType, locations = [] }: Props = $props();
 
   const getHiddenItems = getHiddenItemsContext();
+  const headingId = getHeadingIdContext();
 
   let metricHeading = $derived(metricProperties[vizType]?.heading);
   let headingText = $derived(
@@ -26,5 +28,5 @@
 </script>
 
 {#if headingText}
-  <ABCHeading {...headingText} />
+  <ABCHeading {...headingText} id={headingId} />
 {/if}

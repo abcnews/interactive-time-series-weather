@@ -9,6 +9,7 @@
   import type { MetricColours } from '../../lib/colour';
   import type { EmbedItem } from '../../lib/embedItems';
   import { setHiddenItemsContext } from '../../lib/hiddenItemsContext';
+  import { setHeadingIdContext } from '../../lib/headingIdContext';
 
   interface Props {
     vizType: string;
@@ -37,6 +38,11 @@
 
   // The heading (TITLE) and chart-level items (e.g. last updated dates) read this to hide themselves
   setHiddenItemsContext(() => hiddenItems);
+
+  // ChartHeading puts this id on the heading, and SparklineViz names its list of charts with it.
+  // Unique per instance, as the builder can show more than one embed on a page.
+  const instanceId = $props.id();
+  setHeadingIdContext(`${instanceId}-heading`);
 
   const vizComponents = {
     gust: MaximumGustKmh,

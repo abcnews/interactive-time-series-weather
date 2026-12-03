@@ -6,14 +6,16 @@
     heading: string;
     /** Smaller line under the heading, e.g. units */
     subheading?: string;
+    /** Id for the heading, so other elements (e.g. the list of charts) can be named by it */
+    id?: string;
   }
 
-  let { heading, subheading }: Props = $props();
+  let { heading, subheading, id }: Props = $props();
 </script>
 
 <header class="abc-heading">
   <!-- An h1 because the graphic lives in an iframe, so this is the top heading of its own document. Charts use h2. -->
-  <h1 class="abc-heading__heading">{heading}</h1>
+  <h1 class="abc-heading__heading" {id}>{heading}</h1>
   {#if subheading}
     <p class="abc-heading__subheading">{subheading}</p>
   {/if}

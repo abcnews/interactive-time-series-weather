@@ -152,7 +152,7 @@
   });
 </script>
 
-<!-- This is a bubbled click handler to remove labels for touch events that have suitable alt text in the Observations <ol> -->
+<!-- Bubbled click handler that clears touch labels. Screen readers get the same data from the figure label and ObservationsTable. -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="chart" {onclick}>

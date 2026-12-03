@@ -10,6 +10,7 @@
   import type { MetricType } from '../../lib/chartTypes';
   import type { DataStatus } from '../../types';
   import { getHiddenItemsContext } from '../../lib/hiddenItemsContext';
+  import { getHeadingIdContext } from '../../lib/headingIdContext';
 
   /**
    * Props for the SparklineViz component.
@@ -131,6 +132,11 @@
   const getHiddenItems = getHiddenItemsContext();
   let showDescription = $derived(!getHiddenItems().has('DESCRIPTION'));
   let showLastUpdated = $derived(!getHiddenItems().has('DATES'));
+
+  // Names the list of charts after the heading above them (e.g. "Capital city temperatures, list, 4 items").
+  // Not set when the heading is hidden, so the list doesn't point at a missing element.
+  const headingId = getHeadingIdContext();
+  let listLabelledBy = $derived(getHiddenItems().has('TITLE') ? undefined : headingId);
 
   // Internal utility for synchronizing domains across instances
   let sharedExtents = $state<{ y: [number, number]; x: [number, number] } | undefined>();
@@ -297,9 +303,20 @@
     }
   }}
 >
-  <div class="charts" class:is-two-column={twoColumns}>
+  <!--
+    A list, so screen readers announce how many charts there are and where each one sits ("2 of 4").
+    role="list" is needed because Safari/VoiceOver drop list semantics from a <ul> with list-style: none.
+    aria-busy while the placeholder charts are empty, so they aren't read half-loaded.
+  -->
+  <ul
+    role="list"
+    class="charts"
+    class:is-two-column={twoColumns}
+    aria-labelledby={listLabelledBy}
+    aria-busy={charts.length === 0}
+  >
     {#each displayCharts as chart, i}
-      <div style:--index={i}>
+      <li style:--index={i}>
         <Chart
           name={chart.name}
           description={name}
@@ -312,9 +329,9 @@
           {showDescription}
           {showLastUpdated}
         />
-      </div>
+      </li>
     {/each}
-  </div>
+  </ul>
   {#if attribution}
     <ABCAttribution>{#if dataStatus.usedLive}{attribution}{/if} {@render attributionExtra?.(dataStatus)}</ABCAttribution>
   {/if}
@@ -368,6 +385,7 @@
     }
   }
   .charts {
+    list-style: none;
     display: grid;
     grid-template-columns: 1fr;
     gap: 16px;
