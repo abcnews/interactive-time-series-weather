@@ -4,7 +4,7 @@
    *
    * A native SVG component used for static labels (High/Low points).
    */
-  import { getContext, untrack } from 'svelte';
+  import { getContext } from 'svelte';
 
   interface Props {
     data: any;
@@ -23,9 +23,21 @@
 
   const margin = 4;
 
-  // Persistent state for current alignment flips
+  // Persistent state for horizontal alignment flips
   let hAlign = $state<'center' | 'left' | 'right'>('center');
-  let vAlign = $state<'above' | 'below'>(untrack(() => alignment));
+
+  // Vertical alignment is derived, not stateful: a point's height doesn't wobble the way its x position does,
+  // and the chart has no size on first render, so a one-way flip made then would stick for good.
+  // Use the preferred side when the label fits there (or fits nowhere), otherwise the other side.
+  let vAlign = $derived.by((): 'above' | 'below' => {
+    const y = $yGet(data);
+    const h = height || 15;
+    const fitsAbove = y - h - margin >= 0;
+    const fitsBelow = y + h + margin <= $chartHeight;
+
+    if (alignment === 'above') return fitsAbove || !fitsBelow ? 'above' : 'below';
+    return fitsBelow || !fitsAbove ? 'below' : 'above';
+  });
 
   // Measure SVG text dimensions
   $effect(() => {
@@ -36,14 +48,12 @@
     }
   });
 
-  // Monitor boundaries and trigger stateful flips. Don't derive this because we
+  // Monitor horizontal boundaries and trigger stateful flips. Don't derive this because we
   // want our labels to stay stable rather than flipping all over the place as
   // the values themselves flip-flop.
   $effect(() => {
     const x = $xGet(data);
-    const y = $yGet(data);
     const w = width || 40;
-    const h = height || 15;
 
     if (hAlign === 'center') {
       if (x - w / 2 < 0) hAlign = 'right';
@@ -54,12 +64,6 @@
     } else if (hAlign === 'left') {
       if (x - w - margin < 0) hAlign = 'right';
       else if (x > 50 && x < $chartWidth - 50) hAlign = 'center';
-    }
-
-    if (vAlign === 'above') {
-      if (y - h - margin < 0) vAlign = 'below';
-    } else {
-      if (y + h + margin > $chartHeight) vAlign = 'above';
     }
   });
 

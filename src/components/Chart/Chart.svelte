@@ -44,6 +44,8 @@
     formatTime?: (point: DataPoint) => string;
     /** Sets explicit y-axis bounds. When omitted, bounds are calculated from data min/max */
     yDomain?: [number, number];
+    /** Blank space at the top of `yDomain` for the max label. The y-axis draws no ticks or lines in it. */
+    yHeadroom?: number;
     /** Sets explicit x-axis bounds. When omitted, bounds are calculated from data min/max */
     xDomain?: [number, number];
     /** The height of the chart in pixels. Defaults to 150. */
@@ -83,6 +85,7 @@
       });
     },
     yDomain,
+    yHeadroom = 0,
     xDomain,
     height = 150,
     showMaxOnly = false,
@@ -176,7 +179,7 @@
         {yDomain}
         {xDomain}
         yScale={scaleLinear().clamp(true).nice()}
-        custom={{ formatValue }}
+        custom={{ formatValue, yHeadroom }}
       >
         <Svg>
           <AxisX class="x-axis" />

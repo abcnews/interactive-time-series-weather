@@ -1,5 +1,30 @@
 /**
+ * Share of the plot height the max label needs above its point: about 20px (12px text, its 4px offset
+ * and the line's stroke) of the default chart's 122.5px plot (150px less 27.5px of padding).
+ */
+const MAX_LABEL_SPACE = 20 / 122.5;
+
+/**
+ * The top of a rounded y domain, leaving room for the max label above the highest point.
+ *
+ * The top is the next multiple of `roundTo` above the data. When the label doesn't fit under that, the top
+ * goes up in half steps (5 for a `roundTo` of 10) until it does. A top that ends on a half step is blank
+ * headroom: the y-axis draws no tick or line for it (see getLabelHeadroom). Without this, ValueLabel flips
+ * the label below the point, or a whole extra 10 has to be shown.
+ */
+function fitMaxLabel({ rawMax, min, roundTo }: { rawMax: number; min: number; roundTo: number }): number {
+  const halfStep = roundTo / 2;
+  const roundedRawMax = Math.ceil(rawMax / roundTo) * roundTo;
+
+  // Solves `max - rawMax >= (max - min) * MAX_LABEL_SPACE` for the lowest max
+  const maxForLabel = (rawMax - min * MAX_LABEL_SPACE) / (1 - MAX_LABEL_SPACE);
+
+  return Math.max(roundedRawMax, Math.ceil(maxForLabel / halfStep) * halfStep);
+}
+
+/**
  * Calculate domain bounds from data values with optional padding and rounding.
+ * When rounding, the top is set by the space the max label needs rather than `padding` (see fitMaxLabel).
  * @param values Array of numeric values
  * @param padding Percentage padding to add to min/max (default: 0.1 = 10%)
  * @param roundTo Power of 10 to round to (default: 10)
@@ -41,7 +66,7 @@ export function calculateDomain(
   // We floor the min and ceil the max to ensure data fits inside
   if (roundTo > 0) {
     min = Math.floor(min / roundTo) * roundTo;
-    max = Math.ceil(max / roundTo) * roundTo;
+    max = fitMaxLabel({ rawMax, min, roundTo });
   }
 
   // Re-clamp after rounding if needed (e.g. padding + rounding pushed it past a hard limit)
@@ -57,6 +82,16 @@ export function calculateDomain(
   }
 
   return [min, max];
+}
+
+/**
+ * The blank space at the top of a y domain made by calculateDomain's label headroom: the distance from
+ * `domainMax` down to the nearest multiple of `roundTo`. The y-axis draws no ticks or lines in this space.
+ * Returns 0 when `domainMax` is already a round number.
+ */
+export function getLabelHeadroom(domainMax: number, roundTo = 10): number {
+  if (roundTo <= 0) return 0;
+  return domainMax - Math.floor(domainMax / roundTo) * roundTo;
 }
 
 /**

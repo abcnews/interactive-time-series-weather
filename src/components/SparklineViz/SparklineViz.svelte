@@ -3,7 +3,7 @@
   import Chart from '../Chart/Chart.svelte';
   import { intersectionObserver } from './useIntersectionObserver.js';
   import { emitResize } from '../../lib/util';
-  import { calculateDomain } from '../Chart/lib/utils';
+  import { calculateDomain, getLabelHeadroom } from '../Chart/lib/utils';
   import { untrack, type Snippet } from 'svelte';
   import { extentStores, rawData } from '../Chart/lib/stores';
   import { DEFAULT_DATA_STATUS, getDataStatusReporter } from './dataStatus.svelte';
@@ -216,6 +216,8 @@
 
   let xDomain = $derived(calculateBaseDomain('x', 0));
   let yDomain = $derived(calculateBaseDomain('y', 0.1));
+  // Only a domain calculated from data can have label headroom. A set domain is drawn as given.
+  let yHeadroom = $derived(overrides.yDomain || yDomainProp ? 0 : getLabelHeadroom(yDomain[1]));
 
   let charts = $state<
     Array<{
@@ -305,6 +307,7 @@
           data={chart.chartData}
           {formatValue}
           {yDomain}
+          {yHeadroom}
           {xDomain}
           {showMaxOnly}
           {showDescription}
