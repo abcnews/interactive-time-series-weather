@@ -22,6 +22,8 @@
     metricColours?: MetricColours;
     /** Items hidden with the `hide` url param, e.g. the heading (`TITLE`) or last updated dates (`DATES`) */
     hiddenItems?: Set<EmbedItem>;
+    /** Embedded in a standard article (`article=1` url param), which needs padding to undo the host's negative margin */
+    isStandardArticle?: boolean;
   }
 
   let {
@@ -31,7 +33,8 @@
     endDate = '',
     twoColumns = true,
     metricColours = {},
-    hiddenItems = new Set()
+    hiddenItems = new Set(),
+    isStandardArticle = false
   }: Props = $props();
 
   let customColour = $derived(metricColours[vizType]);
@@ -60,7 +63,7 @@
   style:--weather-viz-custom-colour={customColour?.light}
   style:--weather-viz-custom-dark-colour={customColour?.dark}
 >
-  <NewsWebPadding>
+  <NewsWebPadding {isStandardArticle}>
     <ChartHeading {vizType} {locations} />
     {#if ComponentToLoad}
       <ComponentToLoad {locations} {startDate} {endDate} {twoColumns} />

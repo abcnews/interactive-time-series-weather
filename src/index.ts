@@ -30,7 +30,8 @@ whenDOMReady.then(async () => {
         startDate,
         endDate,
         metricColours: parseMetricColours({ params, metrics: Object.keys(metricProperties) }),
-        hiddenItems: parseHiddenItems(params.get('hide'))
+        hiddenItems: parseHiddenItems(params.get('hide')),
+        isStandardArticle: params.get('article') === '1'
       }
     });
   }

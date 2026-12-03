@@ -54,6 +54,7 @@
   let endDate = $state(defaultParams.get('endDate') || defaultEndDate());
   let scheme = $state(defaultParams.get('scheme') || 'auto');
   let isTwoColumn = $state(defaultParams.get('columns') !== '1');
+  let isStandardArticle = $state(defaultParams.get('article') === '1');
   let geojson = $state();
 
   // Shown items: the title and dates are on by default, the description is off (`BUILDER_DEFAULT_HIDDEN_ITEMS`).
@@ -159,6 +160,7 @@
     rollingDaysInput = nextRollingDays ?? DEFAULT_ROLLING_DAYS;
     scheme = params.get('scheme') || 'auto';
     isTwoColumn = params.get('columns') !== '1';
+    isStandardArticle = params.get('article') === '1';
     metricColours = parseMetricColours({ params, metrics: ALL_METRICS });
     const nextHiddenItems = parseHiddenItems(params.get('hide'), BUILDER_DEFAULT_HIDDEN_ITEMS);
     showTitle = !nextHiddenItems.has('TITLE');
@@ -229,6 +231,9 @@
     }
     if (!isTwoColumn) {
       params.append('columns', '1');
+    }
+    if (isStandardArticle) {
+      params.append('article', '1');
     }
     appendMetricColours({ params, metricColours, metrics: [vizType] });
     // Always written, even when empty (`hide=`), because a missing param means a legacy iframe (title hidden)
@@ -308,6 +313,7 @@
         twoColumns={isTwoColumn}
         {metricColours}
         {hiddenItems}
+        {isStandardArticle}
       />
     {/key}
   </div>
@@ -400,6 +406,10 @@
     <label>
       <input type="checkbox" bind:checked={isTwoColumn} />
       Two-columns on desktop
+    </label>
+    <label>
+      <input type="checkbox" bind:checked={isStandardArticle} />
+      Embed this in a standard article
     </label>
     <hr />
     <small>Show</small>

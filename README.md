@@ -24,6 +24,12 @@ The builder hides `DESCRIPTION` by default and always writes the `hide` param.
 - `DESCRIPTION`: the measurement type and units on each chart, e.g. "Temperature (degrees celsius)".
 - `DATES`: the "Last updated" line on each chart.
 
+## Standard article padding
+
+`article=1` tells the embed it's in a standard News Web/News App article. The host gives those iframes a -2rem margin left and right on non-mobile breakpoints, so `NewsWebPadding` adds `2rem` padding back at the article's exact iframe widths.
+
+Without `article=1` no padding is added. The builder writes it when "Embed this in a standard article" is ticked.
+
 ## Evergreen iframe
 
 `aunty.useEvergreenIndex` is on, so each release updates a redirect to the latest release in the current major version:
