@@ -19,23 +19,16 @@
   import AxisX from './AxisX/AxisX.svelte';
   import AxisY from './AxisY/AxisY.svelte';
   import { calculateDomain, estimateTextWidth } from './lib/utils';
-
-  interface DataPoint {
-    x: number;
-    y: number;
-    /** True when data is missing between the previous point and this one. The line (and area) break here. */
-    gapBefore?: boolean;
-    /** Daily max/min from historical data. Its x is a placeholder time, so the tooltip shows the date and kind only. */
-    dailySummary?: { date: string; kind: 'max' | 'min' };
-  }
+  import { describeChart, describeSubject, formatPointValue } from './lib/accessibility';
+  import type { DataPoint } from './lib/types';
 
   interface Props {
     /** The chart title displayed above the visualization (usually location) */
     name: string;
     /** The description (usually the measurement type and units)*/
     description: string;
-    /** Accessible description of the chart for screen readers */
-    altText: string;
+    /** Overrides the screen reader summary. By default it is generated from the data (see describeChart). */
+    altText?: string;
     /** Time series data points to visualize */
     data: DataPoint[];
     /** Formats y values for display in labels and tooltips. Defaults to plain number display */
@@ -128,6 +121,11 @@
 
   let lastUpdated = $derived.by(() => data[data.length - 1]);
 
+  // ----- Screen reader text -----
+  // The SVG is hidden from screen readers. They get this summary as the figure label, then the readings table.
+  let figureLabel = $derived(altText || describeChart({ name, description, data, formatValue, formatTime }));
+  let tableCaption = $derived(describeSubject({ name, description }) || 'Readings');
+
   // Dynamic padding calculation based on label width estimation
   // Using 3 chars = 16px (~5.33px per char)
   // Plus 8px for label offset, no extra gutter to keep it tight.
@@ -169,8 +167,10 @@
       {#if lastUpdated}Last updated {formatTime(lastUpdated)}{:else}&nbsp;{/if}
     </p>
   {/if}
-  <div role="figure" class="chart__figure" class:is-ready={isReady} style:height="{height}px" aria-label={altText}>
+  <div role="figure" class="chart__figure" class:is-ready={isReady} style:height="{height}px" aria-label={figureLabel}>
     {#if data.length > 0}
+      <!-- The drawn chart is pointer-only and its axis/label text reads as loose numbers, so hide it. ObservationsTable carries the data. -->
+      <div class="chart__visual" aria-hidden="true">
       <LayerCake
         {data}
         padding={{ ...padding, left: leftPadding }}
@@ -216,20 +216,17 @@
         </Svg>
         <Html pointerEvents={false}>
           {#if isActiveObservation && activeDataPoint}
-            <div role="tooltip" id="tooltip">
-              <ActiveTooltip
-                class="active-tooltip"
-                data={activeDataPoint}
-                value={activeDataPoint.dailySummary
-                  ? `${activeDataPoint.dailySummary.kind === 'max' ? 'Max' : 'Min'} ${formatValue(activeDataPoint.y)}`
-                  : formatValue(activeDataPoint.y)}
-                timeDisplay={formatTime(activeDataPoint)}
-              />
-            </div>
+            <ActiveTooltip
+              class="active-tooltip"
+              data={activeDataPoint}
+              value={formatPointValue(activeDataPoint, formatValue)}
+              timeDisplay={formatTime(activeDataPoint)}
+            />
           {/if}
-          <ObservationsTable {data} />
         </Html>
       </LayerCake>
+      </div>
+      <ObservationsTable {data} caption={tableCaption} {formatValue} />
     {/if}
   </div>
 </div>
@@ -251,6 +248,10 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+    /* LayerCake fills its parent, so this wrapper must too */
+    .chart__visual {
+      height: 100%;
+    }
     :global(.layercake-container) {
       opacity: 0;
     }

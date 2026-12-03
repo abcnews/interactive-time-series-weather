@@ -303,7 +303,6 @@
         <Chart
           name={chart.name}
           description={name}
-          altText={`A chart shows temperatures at ${chart.name}`}
           data={chart.chartData}
           {formatValue}
           {yDomain}

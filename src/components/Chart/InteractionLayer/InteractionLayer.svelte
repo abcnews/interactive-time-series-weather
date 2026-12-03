@@ -26,7 +26,7 @@
   });
 </script>
 
-<!-- We have the table as alt text already, so this isn't necessary -->
+<!-- Pointer-only on purpose: the chart is aria-hidden, and screen reader users get the figure label and ObservationsTable instead -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <rect
   class="interaction-layer"
