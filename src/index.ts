@@ -3,13 +3,10 @@ import { whenDOMReady } from '@abcnews/env-utils';
 import { getMountValue, selectMounts } from '@abcnews/mount-utils';
 import { mount } from 'svelte';
 import Sparklines from './components/Sparklines/Sparklines.svelte';
-import { initDarkModeIframe } from '@abcnews/components-storylab';
 import { getDateRangeFromParams } from './lib/dateRange';
 import { parseMetricColours } from './lib/colour';
 import { metricProperties } from './lib/chartTypes';
 import { parseHiddenItems } from './lib/embedItems';
-
-initDarkModeIframe();
 
 whenDOMReady.then(async () => {
   const [sparklineMountEl] = selectMounts('interactivetimeseriesweathersparkline');

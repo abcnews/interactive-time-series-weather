@@ -4,13 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="src/assets/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Accept either scheme from first paint, so the transparent iframe never flashes an opaque background
+         before initDarkModeIframe (src/lib/colourscheme.ts) sets data-scheme and a matching color-scheme. -->
     <meta name="color-scheme" content="dark light" />
     <script src="src/iframe.ts" type="module"></script>
     <title>Weather charts</title>
     <style type="text/css">
-      html {
-        color-scheme: light dark;
-      }
       body {
         margin: 0;
         padding: 0;
