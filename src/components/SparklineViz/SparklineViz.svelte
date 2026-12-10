@@ -353,8 +353,7 @@
 
     --theme-text: #000;
     --theme-label: #6e7787;
-    --theme-axis: #f2f2f2;
-    --theme-grid: var(--theme-axis);
+    --theme-grid: #f2f2f2;
     --theme-shadow: rgba(255, 255, 255, 0.75);
     --theme-tooltip-bg: white;
     /* Custom colours come from `<metric>Colour` / `<metric>DarkColour` url params, set by Sparklines */
@@ -365,8 +364,7 @@
     :global([data-scheme='dark']) & {
       --theme-text: #eee;
       --theme-label: #a0aec0;
-      --theme-axis: #4d4d4d;
-      --theme-grid: var(--theme-axis);
+      --theme-grid: #4d4d4d;
       --theme-shadow: rgba(0, 0, 0, 0.75);
       --theme-tooltip-bg: #1a202c;
       --weather-viz-metric-colour: var(--weather-viz-custom-dark-colour, var(--weather-viz-dark-colour));
@@ -377,8 +375,7 @@
     :global([data-scheme='light']) & {
       --theme-text: #000;
       --theme-label: #6e7787;
-      --theme-axis: #f2f2f2;
-      --theme-grid: var(--theme-axis);
+      --theme-grid: #f2f2f2;
       --theme-shadow: rgba(255, 255, 255, 0.75);
       --theme-tooltip-bg: white;
       --weather-viz-metric-colour: var(--weather-viz-custom-colour, var(--weather-viz-colour));
