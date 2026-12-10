@@ -4,10 +4,7 @@
   let { class: className } = $props();
   const { yScale, width, custom } = getContext<any>('LayerCake');
 
-  /**
-   * Raw number formatting for Y axis.
-   */
-  const formatTick = (d: number) => $custom.formatValue(d);
+  const formatTick = (d: number) => $custom.formatAxisValue(d);
 
   // The axis runs from the domain min to the visible max. Anything above the visible max is
   // label headroom: blank space for the max label, with no ticks or lines.

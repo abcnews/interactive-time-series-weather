@@ -17,6 +17,7 @@ export const metricProperties: Record<MetricType, MetricProps> = {
     // knot to km - https://en.wikipedia.org/wiki/Knot_(unit)
     parseValue: (value: number) => value * 1.852,
     formatValue: (v: number) => `${v.toFixed(0)} km/h`,
+    formatAxisValue: (v: number) => `${Math.round(v)}`,
     dataUrl: BASE_URL + '/assets/stations/windGustSpdKnots',
     attribution: METRAWEATHER_ATTR,
     colour: '#00297E',
@@ -86,6 +87,7 @@ export const metricProperties: Record<MetricType, MetricProps> = {
       maxMinPair: true
     },
     formatValue: (v: number) => `${v.toFixed(1)}°C`,
+    formatAxisValue: (v: number) => `${Math.round(v)}C`,
     attribution: METRAWEATHER_ATTR,
     colour: '#A61268',
     darkColour: '#BA4A9F'

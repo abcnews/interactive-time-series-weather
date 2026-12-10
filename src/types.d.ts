@@ -87,6 +87,8 @@ export type MetricProps = {
   editorialNotes: string;
   parseValue?: (value: number) => number;
   formatValue: (value: number) => string;
+  /** Shorter format for y-axis tick labels. Absent = `formatValue` */
+  formatAxisValue?: (value: number) => string;
   dataUrl: string;
   /** 'cumulative' turns each reading into a running total across the whole range. Absent = plot values as-is. */
   aggregate?: 'cumulative';

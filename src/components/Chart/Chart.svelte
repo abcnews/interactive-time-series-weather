@@ -33,6 +33,8 @@
     data: DataPoint[];
     /** Formats y values for display in labels and tooltips. Defaults to plain number display */
     formatValue?: (value: number) => string;
+    /** Formats y-axis tick labels. Defaults to `formatValue` */
+    formatAxisValue?: (value: number) => string;
     /** Formats time for tooltip display. Defaults to locale-based day/month and time */
     formatTime?: (point: DataPoint) => string;
     /** Sets explicit y-axis bounds. When omitted, bounds are calculated from data min/max */
@@ -60,6 +62,7 @@
     altText,
     data,
     formatValue = (v: number) => `${v}`,
+    formatAxisValue = formatValue,
     formatTime = (d: DataPoint) => {
       // Daily summaries are dated, not timed. Parse as UTC so the viewer's timezone can't shift the day.
       if (d.dailySummary) {
@@ -131,7 +134,7 @@
   // Plus 8px for label offset, no extra gutter to keep it tight.
   let leftPadding = $derived.by(() => {
     const domain = yDomain || calculateDomain(values, 0.1);
-    const labels = [formatValue(domain[0]), formatValue(domain[1])];
+    const labels = [formatAxisValue(domain[0]), formatAxisValue(domain[1])];
 
     const maxWidth = Math.max(...labels.map(estimateTextWidth), 25);
     return Math.round(maxWidth + 8);
@@ -179,7 +182,7 @@
         {yDomain}
         {xDomain}
         yScale={scaleLinear().clamp(true).nice()}
-        custom={{ formatValue, yHeadroom }}
+        custom={{ formatAxisValue, yHeadroom }}
       >
         <Svg>
           <AxisX class="x-axis" />

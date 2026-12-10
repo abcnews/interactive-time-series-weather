@@ -47,9 +47,14 @@
     }>;
 
     /**
-     * Function to format y-axis values for display.
+     * Function to format values for display in labels, tooltips and the readings table.
      */
     formatValue: (value: number) => string;
+
+    /**
+     * Function to format y-axis tick labels. Defaults to `formatValue`.
+     */
+    formatAxisValue?: (value: number) => string;
 
     /**
      * The domain (min/max) for the y-axis.
@@ -115,6 +120,7 @@
     placeholders,
     loadData,
     formatValue: formatValueProp,
+    formatAxisValue,
     yDomain: yDomainProp,
     xDomain: xDomainProp,
     colour: colourProp,
@@ -322,6 +328,7 @@
           description={name}
           data={chart.chartData}
           {formatValue}
+          {formatAxisValue}
           {yDomain}
           {yHeadroom}
           {xDomain}
