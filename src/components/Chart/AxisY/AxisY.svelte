@@ -37,9 +37,12 @@
       {#if i > 0}
         <line x2={Math.round($width)} class="grid-line"></line>
       {/if}
-      <text x="-8" dy="4" text-anchor="end" class="tick-label">
-        {formatTick(tick)}
-      </text>
+      <!-- Hide the label when the lowest tick is zero. Zero above a negative minimum keeps its label. -->
+      {#if !(i === 0 && tick === 0)}
+        <text x="-8" dy="4" text-anchor="end" class="tick-label">
+          {formatTick(tick)}
+        </text>
+      {/if}
     </g>
   {/each}
 </g>
