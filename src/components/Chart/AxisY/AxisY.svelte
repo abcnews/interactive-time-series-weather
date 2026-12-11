@@ -31,9 +31,12 @@
 </script>
 
 <g class="{className || ''} axis">
-  {#each displayTicks as tick}
+  {#each displayTicks as tick, i}
     <g class="tick" transform="translate(0, {Math.round($yScale(tick))})">
-      <line x2={Math.round($width)} class="grid-line"></line>
+      <!-- No grid line on the lowest tick, only its label -->
+      {#if i > 0}
+        <line x2={Math.round($width)} class="grid-line"></line>
+      {/if}
       <text x="-8" dy="4" text-anchor="end" class="tick-label">
         {formatTick(tick)}
       </text>

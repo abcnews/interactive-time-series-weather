@@ -60,6 +60,7 @@
   {#each visibleTicks as tick}
     {@const xPos = Math.round($xScale(tick))}
     <g class="tick" transform="translate({xPos}, {Math.round($height)})">
+      <line y2="4" class="tick-mark"></line>
       <text y="20" text-anchor={getAnchor(tick)} class="tick-label">
         {formatTick(tick)}
       </text>
@@ -68,6 +69,11 @@
 </g>
 
 <style>
+  .tick-mark {
+    stroke: var(--theme-label);
+    stroke-width: 1px;
+    shape-rendering: crispEdges;
+  }
   .tick-label {
     fill: var(--theme-label);
     font-size: 12px;
