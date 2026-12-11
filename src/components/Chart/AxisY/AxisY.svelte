@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getContext } from 'svelte';
+  import { AXIS_Y_FONT_SIZE } from '../lib/utils';
 
   let { class: className } = $props();
   const { yScale, width, custom } = getContext<any>('LayerCake');
@@ -30,7 +31,7 @@
   });
 </script>
 
-<g class="{className || ''} axis">
+<g class="{className || ''} axis" style:font-size="{AXIS_Y_FONT_SIZE}px">
   {#each displayTicks as tick, i}
     <g class="tick" transform="translate(0, {Math.round($yScale(tick))})">
       <!-- No grid line on the lowest tick, only its label -->
@@ -39,7 +40,7 @@
       {/if}
       <!-- Hide the label when the lowest tick is zero. Zero above a negative minimum keeps its label. -->
       {#if !(i === 0 && tick === 0)}
-        <text x="-8" dy="4" text-anchor="end" class="tick-label">
+        <text x="-8" dy="0.35em" text-anchor="end" class="tick-label">
           {formatTick(tick)}
         </text>
       {/if}
@@ -50,10 +51,8 @@
 <style>
   .tick-label {
     fill: var(--theme-label);
-    font-size: 8px;
     font-style: normal;
     font-weight: 400;
-    line-height: 15px; /* 187.5% */
   }
   line {
     fill: none;

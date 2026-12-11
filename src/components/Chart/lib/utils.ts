@@ -1,8 +1,13 @@
+/** Font size of the y-axis tick labels, in px */
+export const AXIS_Y_FONT_SIZE = 12;
+/** Font size of the x-axis date labels, in px */
+export const AXIS_X_FONT_SIZE = 14;
+
 /**
  * Share of the plot height the max label needs above its point: about 20px (12px text, its 4px offset
- * and the line's stroke) of the default chart's 122.5px plot (150px less 27.5px of padding).
+ * and the line's stroke) of the default chart's 120px plot (150px less 30px of padding).
  */
-const MAX_LABEL_SPACE = 20 / 122.5;
+const MAX_LABEL_SPACE = 20 / 120;
 
 /**
  * The top of a rounded y domain, leaving room for the max label above the highest point.
@@ -95,18 +100,19 @@ export function getLabelHeadroom(domainMax: number, roundTo = 10): number {
 }
 
 /**
- * Estimates the width of a string in ABCSans 8px.
- * Narrow characters like ., -, and ° take up significantly less horizontal space.
+ * Estimates the width of a string at `fontSize`, from a rule of thumb for sans-serif fonts:
+ * 0.9em for wide characters (m, M, W, %), 0.3em for narrow ones (space and punctuation), 0.6em for the rest.
  * This is close enough to work, and significantly faster than trying to copyfit.
  * @param str The string to estimate the width of
+ * @param fontSize Font size in px
  * @returns Estimated width in pixels
  */
-export function estimateTextWidth(str: string): number {
-  let width = 0;
+export function estimateTextWidth(str: string, fontSize: number): number {
+  let ems = 0;
   for (const char of str) {
-    if (/[0-9a-zA-Z]/.test(char)) width += 5.5;
-    else if (/[.\-°\s,]/.test(char)) width += 2.8;
-    else width += 5;
+    if (/[mMW%]/.test(char)) ems += 0.9;
+    else if (/[.,\-°\s]/.test(char)) ems += 0.3;
+    else ems += 0.6;
   }
-  return width;
+  return ems * fontSize;
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getContext } from 'svelte';
+  import { AXIS_X_FONT_SIZE, estimateTextWidth } from '../lib/utils';
 
   let { class: className } = $props();
   const { xScale, height, width } = getContext<any>('LayerCake');
@@ -35,35 +36,33 @@
     return result;
   });
 
-  // Calculate density: show fewer ticks on smaller screens to prevent overlap.
+  // Every midnight gets a tick mark. Show fewer labels on smaller screens to prevent overlap.
   // We assume a minimum of ~80px is needed per "21 Mar" label for comfortable breathing room.
-  let visibleTicks = $derived.by(() => {
-    const totalMidnights = midnights.length;
-    if (totalMidnights === 0) return [];
-
+  let labelEvery = $derived.by(() => {
     const maxReasonableLabels = Math.max(1, Math.floor($width / 80));
-    const every = Math.ceil(totalMidnights / maxReasonableLabels);
-
-    return midnights.filter((_, i) => i % every === 0);
+    return Math.max(1, Math.ceil(midnights.length / maxReasonableLabels));
   });
 
   // Calculate text-anchor based on position to prevent edge clipping
   function getAnchor(tick: number) {
     const xPos = $xScale(tick);
-    if (xPos < 20) return 'start';
-    if ($width - xPos < 20) return 'end';
+    const halfLabel = estimateTextWidth(formatTick(tick), AXIS_X_FONT_SIZE) / 2;
+    if (xPos < halfLabel) return 'start';
+    if ($width - xPos < halfLabel) return 'end';
     return 'middle';
   }
 </script>
 
-<g class="{className || ''} axis">
-  {#each visibleTicks as tick}
+<g class="{className || ''} axis" style:font-size="{AXIS_X_FONT_SIZE}px">
+  {#each midnights as tick, i}
     {@const xPos = Math.round($xScale(tick))}
     <g class="tick" transform="translate({xPos}, {Math.round($height)})">
       <line y2="4" class="tick-mark"></line>
-      <text y="20" text-anchor={getAnchor(tick)} class="tick-label">
-        {formatTick(tick)}
-      </text>
+      {#if i % labelEvery === 0}
+        <text y="20" text-anchor={getAnchor(tick)} class="tick-label">
+          {formatTick(tick)}
+        </text>
+      {/if}
     </g>
   {/each}
 </g>
@@ -76,7 +75,6 @@
   }
   .tick-label {
     fill: var(--theme-label);
-    font-size: 12px;
     font-style: normal;
     font-weight: 400;
     line-height: normal;

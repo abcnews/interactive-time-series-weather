@@ -18,7 +18,7 @@
   import ObservationsTable from './ObservationsTable/ObservationsTable.svelte';
   import AxisX from './AxisX/AxisX.svelte';
   import AxisY from './AxisY/AxisY.svelte';
-  import { calculateDomain, estimateTextWidth } from './lib/utils';
+  import { AXIS_Y_FONT_SIZE, calculateDomain, estimateTextWidth } from './lib/utils';
   import { describeChart, describeSubject, formatPointValue } from './lib/accessibility';
   import type { DataPoint } from './lib/types';
 
@@ -89,7 +89,8 @@
     showLastUpdated = true
   }: Props = $props();
 
-  const padding = { top: 2.5, right: 2.5, bottom: 25 };
+  // Room for the top y-axis label, which is centred on the top edge when there's no headroom
+  const padding = { top: 5, right: 2.5, bottom: 25 };
 
   // Y values, used to size the y-axis labels when no yDomain is given
   let values = $derived(data.map(d => d.y));
@@ -130,13 +131,12 @@
   let tableCaption = $derived(describeSubject({ name, description }) || 'Readings');
 
   // Dynamic padding calculation based on label width estimation
-  // Using 3 chars = 16px (~5.33px per char)
   // Plus 8px for label offset, no extra gutter to keep it tight.
   let leftPadding = $derived.by(() => {
     const domain = yDomain || calculateDomain(values, 0.1);
     const labels = [formatAxisValue(domain[0]), formatAxisValue(domain[1])];
 
-    const maxWidth = Math.max(...labels.map(estimateTextWidth), 25);
+    const maxWidth = Math.max(...labels.map(l => estimateTextWidth(l, AXIS_Y_FONT_SIZE)));
     return Math.round(maxWidth + 8);
   });
   // Track when the chart is actually rendered and ready to be shown
