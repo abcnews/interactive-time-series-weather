@@ -174,6 +174,7 @@
     {#if data.length > 0}
       <!-- The drawn chart is pointer-only and its axis/label text reads as loose numbers, so hide it. ObservationsTable carries the data. -->
       <div class="chart__visual" aria-hidden="true">
+<<<<<<< HEAD
       <LayerCake
         {data}
         padding={{ ...padding, left: leftPadding }}
@@ -194,40 +195,62 @@
             onenter={d => ($activeObservation = d)}
             onleave={() => ($activeObservation = null)}
           />
+=======
+        <LayerCake
+          {data}
+          padding={{ ...padding, left: leftPadding }}
+          x={d => d.x}
+          y={d => d.y}
+          {yDomain}
+          {xDomain}
+          yScale={scaleLinear().clamp(true).nice()}
+          custom={{ formatValue, yHeadroom }}
+        >
+          <Svg>
+            <AxisX class="x-axis" />
+            <AxisY class="y-axis" />
+            <Area />
+            <Line />
+            <InteractionLayer
+              {data}
+              onenter={d => ($activeObservation = d)}
+              onleave={() => ($activeObservation = null)}
+            />
+>>>>>>> 49601df (feat: font size tweaks)
 
-          {#if !isActiveObservation && primaryPoint}
-            <ValueLabel class="label-maximum" data={primaryPoint} value={formatValue(primaryPoint.y)} highlight />
-            {#if secondaryPoint && !hideSecondaryLabel && secondaryPoint !== primaryPoint}
-              <ValueLabel
-                class="label-most-recent"
-                data={secondaryPoint}
-                value={formatValue(secondaryPoint.y)}
-                alignment="below"
-                highlight
+            {#if !isActiveObservation && primaryPoint}
+              <ValueLabel class="label-maximum" data={primaryPoint} value={formatValue(primaryPoint.y)} highlight />
+              {#if secondaryPoint && !hideSecondaryLabel && secondaryPoint !== primaryPoint}
+                <ValueLabel
+                  class="label-most-recent"
+                  data={secondaryPoint}
+                  value={formatValue(secondaryPoint.y)}
+                  alignment="below"
+                  highlight
+                />
+              {/if}
+            {/if}
+
+            {#if isActiveObservation}
+              <Circle class="active-marker" data={$activeObservation} />
+            {:else if primaryPoint}
+              <Circle class="circle-maximum" data={primaryPoint} />
+              {#if secondaryPoint && !hideSecondaryLabel && secondaryPoint !== primaryPoint}
+                <Circle class="circle-most-recent" data={secondaryPoint} />
+              {/if}
+            {/if}
+          </Svg>
+          <Html pointerEvents={false}>
+            {#if isActiveObservation && activeDataPoint}
+              <ActiveTooltip
+                class="active-tooltip"
+                data={activeDataPoint}
+                value={formatPointValue(activeDataPoint, formatValue)}
+                timeDisplay={formatTime(activeDataPoint)}
               />
             {/if}
-          {/if}
-
-          {#if isActiveObservation}
-            <Circle class="active-marker" data={$activeObservation} />
-          {:else if primaryPoint}
-            <Circle class="circle-maximum" data={primaryPoint} />
-            {#if secondaryPoint && !hideSecondaryLabel && secondaryPoint !== primaryPoint}
-              <Circle class="circle-most-recent" data={secondaryPoint} />
-            {/if}
-          {/if}
-        </Svg>
-        <Html pointerEvents={false}>
-          {#if isActiveObservation && activeDataPoint}
-            <ActiveTooltip
-              class="active-tooltip"
-              data={activeDataPoint}
-              value={formatPointValue(activeDataPoint, formatValue)}
-              timeDisplay={formatTime(activeDataPoint)}
-            />
-          {/if}
-        </Html>
-      </LayerCake>
+          </Html>
+        </LayerCake>
       </div>
       <ObservationsTable {data} caption={tableCaption} {formatValue} />
     {/if}
@@ -266,7 +289,7 @@
     }
   }
   .chart__name {
-    font-size: 18px;
+    font-size: 16px;
     font-style: normal;
     font-weight: 600;
     line-height: 135%;
@@ -274,14 +297,14 @@
     margin-bottom: 1px;
   }
   .chart__description {
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 135%; /* 16.2px */
   }
   .chart__last-updated {
     color: #6e7787;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 135%;
