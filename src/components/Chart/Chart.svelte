@@ -174,28 +174,6 @@
     {#if data.length > 0}
       <!-- The drawn chart is pointer-only and its axis/label text reads as loose numbers, so hide it. ObservationsTable carries the data. -->
       <div class="chart__visual" aria-hidden="true">
-<<<<<<< HEAD
-      <LayerCake
-        {data}
-        padding={{ ...padding, left: leftPadding }}
-        x={d => d.x}
-        y={d => d.y}
-        {yDomain}
-        {xDomain}
-        yScale={scaleLinear().clamp(true).nice()}
-        custom={{ formatAxisValue, yHeadroom }}
-      >
-        <Svg>
-          <AxisX class="x-axis" />
-          <AxisY class="y-axis" />
-          <Area />
-          <Line />
-          <InteractionLayer
-            {data}
-            onenter={d => ($activeObservation = d)}
-            onleave={() => ($activeObservation = null)}
-          />
-=======
         <LayerCake
           {data}
           padding={{ ...padding, left: leftPadding }}
@@ -204,7 +182,7 @@
           {yDomain}
           {xDomain}
           yScale={scaleLinear().clamp(true).nice()}
-          custom={{ formatValue, yHeadroom }}
+          custom={{ formatAxisValue, yHeadroom }}
         >
           <Svg>
             <AxisX class="x-axis" />
@@ -216,7 +194,6 @@
               onenter={d => ($activeObservation = d)}
               onleave={() => ($activeObservation = null)}
             />
->>>>>>> 49601df (feat: font size tweaks)
 
             {#if !isActiveObservation && primaryPoint}
               <ValueLabel class="label-maximum" data={primaryPoint} value={formatValue(primaryPoint.y)} highlight />
