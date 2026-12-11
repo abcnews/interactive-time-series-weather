@@ -5,6 +5,15 @@ export type { MetricType, MetricProps, ObservationType };
 
 const METRAWEATHER_ATTR = "Times shown in user's local time. Source: MetraWeather.";
 
+/** Rain readings: one decimal place under 10 mm, whole millimetres from 10 mm up */
+const formatRain = (v: number) => {
+  const oneDecimal = Math.round(v * 10) / 10;
+  return oneDecimal < 10 ? `${oneDecimal.toFixed(1)} mm` : `${Math.round(v)} mm`;
+};
+
+/** Rain axis ticks: whole millimetres */
+const formatRainAxis = (v: number) => `${Math.round(v)} mm`;
+
 export const metricProperties: Record<MetricType, MetricProps> = {
   gust: {
     name: 'Wind kilometre per hour (peak gust)',
@@ -47,7 +56,8 @@ export const metricProperties: Record<MetricType, MetricProps> = {
     },
     editorialNotes: `Rainfall accumulates each day and resets at 9am local time.`,
     dataUrl: BASE_URL + '/assets/stations/precipitationSince9amMM',
-    formatValue: (v: number) => `${v.toFixed(0)} mm`,
+    formatValue: formatRain,
+    formatAxisValue: formatRainAxis,
     attribution: METRAWEATHER_ATTR,
     colour: '#007BC7',
     darkColour: '#0092ED',
@@ -66,7 +76,8 @@ export const metricProperties: Record<MetricType, MetricProps> = {
       url: 'https://abcnewsdata.sgp1.digitaloceanspaces.com/data-bom-weather-historical/rainfall',
       field: 'rainMm'
     },
-    formatValue: (v: number) => `${v.toFixed(1)} mm`,
+    formatValue: formatRain,
+    formatAxisValue: formatRainAxis,
     attribution: METRAWEATHER_ATTR,
     colour: '#007BC7',
     darkColour: '#0092ED',
